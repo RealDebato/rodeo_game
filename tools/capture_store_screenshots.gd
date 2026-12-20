@@ -6,6 +6,7 @@ extends SceneTree
 ##   godot --path . --resolution 1376x1032 -s res://tools/capture_store_screenshots.gd -- --out=release/ios/screenshots/ipad_13in --upscale=2
 ##   godot --path . --resolution 1920x1080 -s res://tools/capture_store_screenshots.gd -- --out=release/android/graphics/screenshots
 ##   godot --path . --resolution 2048x1000 -s res://tools/capture_store_screenshots.gd -- --feature-graphic=release/android/graphics/feature_graphic_1024x500.png
+##   godot --path . --resolution 1260x1000 -s res://tools/capture_store_screenshots.gd -- --cover=release/itch/cover_630x500.png --graphic-size=630x500
 ##
 ## tools/capture_store_assets.ps1 runs all of the above. --upscale renders a size that does not
 ## fit on the monitor (Windows clamps larger windows) at a fraction and scales it up.
@@ -28,7 +29,10 @@ const AIM_CANDIDATES: Array[Vector2] = [
 
 var _out_dir: String = ""
 var _feature_graphic_path: String = ""
+var _cover_path: String = ""
 var _upscale: int = 1
+## Final size of the --feature-graphic / --cover image (rendered at the window size, then scaled down).
+var _graphic_size: Vector2i = Vector2i(1024, 500)
 var _settings: Node
 var _saved_aim_method: int = 0
 var _saved_graphics: int = 0
@@ -40,10 +44,15 @@ func _initialize() -> void:
 			_out_dir = arg.trim_prefix("--out=")
 		elif arg.begins_with("--feature-graphic="):
 			_feature_graphic_path = arg.trim_prefix("--feature-graphic=")
+		elif arg.begins_with("--cover="):
+			_cover_path = arg.trim_prefix("--cover=")
 		elif arg.begins_with("--upscale="):
 			_upscale = maxi(1, arg.trim_prefix("--upscale=").to_int())
-	if _out_dir.is_empty() and _feature_graphic_path.is_empty():
-		push_error("Pass --out=<dir> and/or --feature-graphic=<file.png> after '--'.")
+		elif arg.begins_with("--graphic-size="):
+			var parts := arg.trim_prefix("--graphic-size=").split("x")
+			_graphic_size = Vector2i(parts[0].to_int(), parts[1].to_int())
+	if _out_dir.is_empty() and _feature_graphic_path.is_empty() and _cover_path.is_empty():
+		push_error("Pass --out=<dir>, --feature-graphic=<file.png> and/or --cover=<file.png> after '--'.")
 		quit(1)
 		return
 	_run.call_deferred()
@@ -60,6 +69,8 @@ func _run() -> void:
 
 	if not _feature_graphic_path.is_empty():
 		await _capture_feature_graphic()
+	if not _cover_path.is_empty():
+		await _capture_cover()
 	if not _out_dir.is_empty():
 		DirAccess.make_dir_recursive_absolute(_absolute(_out_dir))
 		await _capture_gameplay(LEVEL_ENVISAT, "01_envisat_laser", 1.0, true)
@@ -84,14 +95,18 @@ func _capture_gameplay(level: int, file_name: String, fire_s: float, seek_slowdo
 	Input.action_press(InputActions.FIRE)
 	await create_timer(fire_s).timeout
 	if seek_slowdown:
-		for aim: Vector2 in AIM_CANDIDATES:
-			if float(game.get("_spin_change")) < 0.0:
-				break
-			game.set("_aim_angles", aim)
-			await create_timer(0.35).timeout
+		await _seek_slowdown(game)
 	_ensure_unpaused(game)
 	await _save_shot(file_name)
 	Input.action_release(InputActions.FIRE)
+
+
+func _seek_slowdown(game: Node) -> void:
+	for aim: Vector2 in AIM_CANDIDATES:
+		if float(game.get("_spin_change")) < 0.0:
+			return
+		game.set("_aim_angles", aim)
+		await create_timer(0.35).timeout
 
 
 ## Countdown with the mission briefing on screen.
@@ -109,7 +124,8 @@ func _capture_menu(level: int, file_name: String) -> void:
 	await _save_shot(file_name)
 
 
-## Feature graphic: menu backdrop (Earth + Envisat) with only the title, scaled to 1024 × 500.
+## Feature graphic / cover: menu backdrop (Earth + Envisat) with only the title, scaled to
+## _graphic_size (default 1024 × 500, the Google Play feature graphic).
 func _capture_feature_graphic() -> void:
 	var menu := await _open_menu(LEVEL_ENVISAT)
 	(menu.get_node("%MissionCard") as Control).hide()
@@ -118,8 +134,41 @@ func _capture_feature_graphic() -> void:
 			(child as Control).modulate.a = 0.0  # keep the layout, hide the buttons
 	await create_timer(MENU_SETTLE_S).timeout
 	var image := await _grab()
-	image.resize(1024, 500, Image.INTERPOLATE_LANCZOS)
+	image.resize(_graphic_size.x, _graphic_size.y, Image.INTERPOLATE_LANCZOS)
 	_save(image, _absolute(_feature_graphic_path))
+
+
+## Cover (itch.io): the Ariane stage under laser fire with a glowing hot spot, without the HUD, with the game title on top,
+## scaled to _graphic_size.
+func _capture_cover() -> void:
+	var game := await _open_game(LEVEL_ARIANE)
+	await _wait_until_running(game)
+	await create_timer(0.3).timeout
+	Input.action_press(InputActions.FIRE)
+	await create_timer(1.2).timeout  # hot enough to glow, well below the explosion
+	(game.get_node("GameHUD") as CanvasLayer).hide()
+	var overlay := CanvasLayer.new()
+	var title := VBoxContainer.new()
+	title.position = Vector2(56.0, 44.0)
+	title.add_child(_cover_label("LASER DE-TUMBLING", 86, Color(0.85, 0.97, 1.0)))
+	title.add_child(_cover_label("STOP THE TUMBLE  //  WITH LASER RECOIL", 30, Color(0.45, 0.8, 0.95)))
+	overlay.add_child(title)
+	game.add_child(overlay)
+	_ensure_unpaused(game)
+	var image := await _grab()
+	Input.action_release(InputActions.FIRE)
+	image.resize(_graphic_size.x, _graphic_size.y, Image.INTERPOLATE_LANCZOS)
+	_save(image, _absolute(_cover_path))
+
+
+func _cover_label(text: String, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override(&"font_size", size)
+	label.add_theme_color_override(&"font_color", color)
+	label.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	label.add_theme_constant_override(&"outline_size", maxi(4, size / 7))
+	return label
 
 
 func _open_menu(level: int) -> Node:

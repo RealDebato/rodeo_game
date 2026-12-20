@@ -4,6 +4,7 @@ Everything both stores ask for, generated from the project. Step-by-step guides:
 
 - **Google Play** → [android/README.md](android/README.md): alpha = *closed testing* track
 - **Apple** → [ios/README.md](ios/README.md): alpha = *TestFlight* (needs a Mac for the build step)
+- **itch.io** (free, no store account fee) → [itch/README.md](itch/README.md): signed APK download
 
 ```
 release/
@@ -14,6 +15,7 @@ release/
 │   ├── store_listing/         title, short + full description (en-US, de-DE)
 │   ├── release_notes/         "What's new" for the release (en-US, de-DE)
 │   └── graphics/              512 px icon, 1024×500 feature graphic, 1920×1080 screenshots
+├── itch/                      630×500 cover + guide for the free APK download on itch.io
 └── ios/
     ├── build_on_mac.sh        archive + sign + upload on the Mac
     ├── ExportOptions.plist    distribution settings for the script
