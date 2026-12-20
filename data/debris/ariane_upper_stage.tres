@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DebrisDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/debris/debris_definition.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/ariane_upper_stage_placeholder/ariane_upper_stage_placeholder.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://data/surfaces/default_surface.tres" id="3_surface"]
+
+[resource]
+script = ExtResource("1_script")
+id = "ariane_upper_stage"
+display_name = "Ariane upper stage"
+description = "Spent Ariane upper stage (modelled loosely on the Ariane 4 H10 third stage: Ø 2.6 m, ~12.5 m with nozzle and adapter), tumbling end over end. Geometry is a placeholder; mass properties are rough estimates for ~1.75 t dry mass (tank shell ~1 t, engine + thrust frame ~0.4 t at the aft end, equipment bay ~0.35 t at the front)."
+model_scene = ExtResource("2_model")
+mass_kg = 1750.0
+center_of_mass_m = Vector3(0.2, 0.05, -0.03)
+inertia_diagonal_kg_m2 = Vector3(2200, 25600, 26100)
+inertia_off_diagonal_kg_m2 = Vector3(0, 0, 0)
+surface_material = ExtResource("3_surface")

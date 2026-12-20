@@ -44,7 +44,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 21
 text = "GAME DESIGN & DEVELOPMENT
-RealDebato
+Dennis Baral
+
+CREATIVE LEAD
+Thomas Klumpp
 
 ENGINE
 Godot Engine 4.7 - godotengine.org
@@ -55,12 +58,14 @@ Visual Studio Code, Git, Android SDK, Eclipse Temurin OpenJDK
 Development assistance: Claude Code (Anthropic)
 
 THIRD-PARTY ASSETS
-None. The Envisat model is a placeholder built from primitives.
-Earth, starfield and interface are generated procedurally.
+Earth texture: NASA Visible Earth, Blue Marble (Reto Stöckli, NASA Goddard Space Flight
+Center) - public domain.
+The Envisat and Ariane upper stage models are placeholders built from primitives.
+Clouds, starfield and interface are generated procedurally.
 
 DATA
-Envisat mass properties and tumble rates approximated from published literature.
-Envisat is a satellite of the European Space Agency (ESA). This game is not affiliated with ESA."
+Envisat is a satellite of the European Space Agency (ESA). Ariane is a launcher family of ESA
+and ArianeGroup / Arianespace. This game is not affiliated with ESA, ArianeGroup or Arianespace."
 autowrap_mode = 3
 
 [node name="BackButton" type="Button" parent="Margin/VBox"]

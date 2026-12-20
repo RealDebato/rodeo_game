@@ -16,39 +16,39 @@ func test_default_config_is_valid() -> void:
 
 func test_recoil_points_into_surface_along_negative_normal() -> void:
 	var oblique := Vector3(0.6, 0.0, -0.8)
-	var force := AblationModel.recoil_force(_config(), 1.0, oblique, NORMAL, 0.8)
+	var force := AblationModel.recoil_force(_config(), 1.0, oblique, NORMAL)
 	assert_true(force.length() > 0.0, "oblique hit must produce recoil")
 	assert_vec_near(force.normalized(), -NORMAL, 1e-6, "recoil follows the surface normal, not the beam")
 
 
 func test_no_recoil_for_grazing_or_back_side_hits() -> void:
 	var config := _config()
-	assert_vec_near(AblationModel.recoil_force(config, 1.0, Vector3(1.0, 0.0, 0.0), NORMAL, 1.0), Vector3.ZERO, 1e-9)
-	assert_vec_near(AblationModel.recoil_force(config, 1.0, Vector3(0.0, 0.0, 1.0), NORMAL, 1.0), Vector3.ZERO, 1e-9)
+	assert_vec_near(AblationModel.recoil_force(config, 1.0, Vector3(1.0, 0.0, 0.0), NORMAL), Vector3.ZERO, 1e-9)
+	assert_vec_near(AblationModel.recoil_force(config, 1.0, Vector3(0.0, 0.0, 1.0), NORMAL), Vector3.ZERO, 1e-9)
 
 
-func test_more_focus_gives_more_recoil() -> void:
+func test_smaller_spot_gives_more_recoil() -> void:
+	# Smaller spot -> higher irradiance -> higher (saturating) momentum coupling.
 	var config := _config()
-	var low := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 0.2).length()
-	var mid := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 0.5).length()
-	var high := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 1.0).length()
-	assert_true(low < mid and mid < high, "%s < %s < %s" % [low, mid, high])
-	assert_true(AblationModel.spot_radius(config, 1.0) < AblationModel.spot_radius(config, 0.0))
+	var sharp := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL).length()
+	config.spot_radius_m *= 20.0
+	var wide := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL).length()
+	assert_true(wide < sharp, "%s < %s" % [wide, sharp])
 
 
 func test_oblique_incidence_reduces_recoil() -> void:
 	var config := _config()
-	var head_on := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 0.8).length()
-	var at_60_deg := AblationModel.recoil_force(config, 1.0, Vector3(sin(PI / 3.0), 0.0, -cos(PI / 3.0)), NORMAL, 0.8).length()
+	var head_on := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL).length()
+	var at_60_deg := AblationModel.recoil_force(config, 1.0, Vector3(sin(PI / 3.0), 0.0, -cos(PI / 3.0)), NORMAL).length()
 	assert_true(at_60_deg < head_on)
 
 
 func test_recoil_scales_linearly_with_efficiency_and_gain() -> void:
 	var config := _config()
-	var base := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 0.8).length()
-	assert_near(AblationModel.recoil_force(config, 0.5, HEAD_ON, NORMAL, 0.8).length(), base * 0.5, base * 1e-5)
+	var base := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL).length()
+	assert_near(AblationModel.recoil_force(config, 0.5, HEAD_ON, NORMAL).length(), base * 0.5, base * 1e-5)
 	config.gameplay_gain *= 2.0
-	assert_near(AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 0.8).length(), base * 2.0, base * 1e-5)
+	assert_near(AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL).length(), base * 2.0, base * 1e-5)
 
 
 func test_physical_magnitude_without_gain() -> void:
@@ -56,11 +56,11 @@ func test_physical_magnitude_without_gain() -> void:
 	# -> F = C_m · P = 0.4885 N (no gameplay gain).
 	var config := _config()
 	config.gameplay_gain = 1.0
-	assert_near(AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 1.0).length(), 0.4885, 1e-3)
+	assert_near(AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL).length(), 0.4885, 1e-3)
 
 
 func test_impulse_is_force_times_dt() -> void:
 	var config := _config()
-	var force := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL, 0.8)
-	var impulse := AblationModel.recoil_impulse(config, 1.0, HEAD_ON, NORMAL, 0.8, 0.02)
+	var force := AblationModel.recoil_force(config, 1.0, HEAD_ON, NORMAL)
+	var impulse := AblationModel.recoil_impulse(config, 1.0, HEAD_ON, NORMAL, 0.02)
 	assert_vec_near(impulse, force * 0.02, 1e-6)

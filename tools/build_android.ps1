@@ -119,10 +119,16 @@ if ($Aab -and -not (Test-Path (Join-Path $ProjectRoot 'android\build'))) {
     $exportArgs += '--install-android-build-template'
 }
 $exportArgs += @($(if ($Release) { '--export-release' } else { '--export-debug' }), $Preset, $Output)
+# A Gradle daemon started by the export inherits Godot's console pipe and outlives the export, so
+# the console wrapper (godot = *_console.exe) never sees end-of-output and the script hangs after
+# the AAB is written. Without the long-lived daemon, Gradle's helper process exits with the build.
+$previousGradleOpts = $env:GRADLE_OPTS
+if ($Aab) { $env:GRADLE_OPTS = "$previousGradleOpts -Dorg.gradle.daemon=false".Trim() }
 try {
     Invoke-Native { & $godot @exportArgs } 'Godot export'
 } finally {
     Remove-Item env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD -ErrorAction SilentlyContinue
+    $env:GRADLE_OPTS = $previousGradleOpts
 }
 if (-not (Test-Path $Output)) { throw "Export reported success but $Output was not created." }
 Write-Host ("    {0} ({1:N1} MB)" -f $Output, ((Get-Item $Output).Length / 1MB)) -ForegroundColor Green

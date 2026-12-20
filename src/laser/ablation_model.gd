@@ -8,13 +8,13 @@ extends RefCounted
 ## in a different direction and creates a different torque.
 ##
 ##   cos_i  = max(0, −d·n)                                incidence (0: grazing or back side)
-##   r_spot = lerp(r_defocused, r_focused, focus)         beam radius on target [m]
 ##   I      = P · cos_i / (π r_spot²)                     irradiance on the surface [W/m²]
 ##   C_m    = C_max · I / (I + I_half)                    momentum coupling [N/W], saturating
 ##   F      = −n · C_m · η · P · cos_i · gain             recoil force [N]
 ##   J      = F · Δt                                      recoil impulse per time step [N·s]
 ##
-## η = SurfaceMaterial.ablation_efficiency, gain = LaserConfig.gameplay_gain.
+## r_spot = LaserConfig.spot_radius_m (always fully focused), η = SurfaceMaterial.ablation_efficiency,
+## gain = LaserConfig.gameplay_gain.
 ## Torque follows outside this class: ΔL = r × J (RotationalState.apply_impulse).
 
 
@@ -23,14 +23,9 @@ static func incidence_factor(beam_direction: Vector3, surface_normal: Vector3) -
 	return maxf(0.0, -beam_direction.dot(surface_normal))
 
 
-## Beam radius on the target [m] for focus in [0, 1].
-static func spot_radius(config: LaserConfig, focus: float) -> float:
-	return lerpf(config.spot_radius_defocused_m, config.spot_radius_focused_m, clampf(focus, 0.0, 1.0))
-
-
 ## Irradiance on the surface [W/m²].
-static func irradiance(config: LaserConfig, focus: float, incidence: float) -> float:
-	var radius := spot_radius(config, focus)
+static func irradiance(config: LaserConfig, incidence: float) -> float:
+	var radius := config.spot_radius_m
 	return config.power_w * incidence / (PI * radius * radius)
 
 
@@ -41,16 +36,16 @@ static func coupling_coefficient(config: LaserConfig, irradiance_w_m2: float) ->
 
 ## Recoil force on the target [N] (world frame), including the gameplay gain.
 static func recoil_force(config: LaserConfig, efficiency: float, beam_direction: Vector3,
-		surface_normal: Vector3, focus: float) -> Vector3:
+		surface_normal: Vector3) -> Vector3:
 	var incidence := incidence_factor(beam_direction, surface_normal)
 	if incidence <= 0.0:
 		return Vector3.ZERO
-	var coupling := coupling_coefficient(config, irradiance(config, focus, incidence))
+	var coupling := coupling_coefficient(config, irradiance(config, incidence))
 	var magnitude := coupling * efficiency * config.power_w * incidence * config.gameplay_gain
 	return -surface_normal.normalized() * magnitude
 
 
 ## Recoil impulse over one time step [N·s].
 static func recoil_impulse(config: LaserConfig, efficiency: float, beam_direction: Vector3,
-		surface_normal: Vector3, focus: float, dt: float) -> Vector3:
-	return recoil_force(config, efficiency, beam_direction, surface_normal, focus) * dt
+		surface_normal: Vector3, dt: float) -> Vector3:
+	return recoil_force(config, efficiency, beam_direction, surface_normal) * dt

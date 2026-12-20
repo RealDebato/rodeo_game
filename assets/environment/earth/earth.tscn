@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/environment/earth/earth.gdshader" id="1_earth"]
+[ext_resource type="Texture2D" path="res://assets/environment/earth/earth_day_2048.jpg" id="2_day"]
+[ext_resource type="Shader" path="res://assets/environment/earth/atmosphere.gdshader" id="3_atmo"]
+
+[sub_resource type="FastNoiseLite" id="Noise_clouds"]
+frequency = 0.012
+fractal_octaves = 6
+fractal_gain = 0.55
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture_clouds"]
+width = 512
+height = 512
+seamless = true
+generate_mipmaps = true
+noise = SubResource("Noise_clouds")
+
+[sub_resource type="ShaderMaterial" id="Material_earth"]
+shader = ExtResource("1_earth")
+shader_parameter/day_texture = ExtResource("2_day")
+shader_parameter/cloud_noise = SubResource("NoiseTexture_clouds")
+shader_parameter/cloud_coverage = 0.46
+shader_parameter/cloud_opacity = 0.7
+shader_parameter/cloud_speed = 0.0015
+shader_parameter/ocean_tint = Color(0.04, 0.12, 0.3, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_earth"]
+material = SubResource("Material_earth")
+radius = 1.0
+height = 2.0
+radial_segments = 128
+rings = 64
+
+[sub_resource type="ShaderMaterial" id="Material_atmosphere"]
+shader = ExtResource("3_atmo")
+shader_parameter/glow_color = Color(0.3, 0.6, 1, 1)
+shader_parameter/intensity = 1.6
+shader_parameter/falloff = 3.0
+shader_parameter/sun_direction = Vector3(0.6, 0.3, 0.7)
+
+[sub_resource type="SphereMesh" id="SphereMesh_atmosphere"]
+material = SubResource("Material_atmosphere")
+radius = 1.035
+height = 2.07
+radial_segments = 96
+rings = 48
+
+[node name="Earth" type="Node3D"]
+
+[node name="Globe" type="MeshInstance3D" parent="."]
+layers = 2
+mesh = SubResource("SphereMesh_earth")
+
+[node name="Atmosphere" type="MeshInstance3D" parent="."]
+layers = 2
+cast_shadow = 0
+mesh = SubResource("SphereMesh_atmosphere")

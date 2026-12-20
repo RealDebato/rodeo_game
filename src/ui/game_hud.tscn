@@ -6,10 +6,10 @@
 [ext_resource type="Script" path="res://src/ui/safe_area_container.gd" id="4_safe"]
 [ext_resource type="Script" path="res://src/input/touch_joystick.gd" id="5_joystick"]
 [ext_resource type="Script" path="res://src/input/touch_button.gd" id="6_button"]
-[ext_resource type="Script" path="res://src/input/touch_slider.gd" id="7_slider"]
 [ext_resource type="Script" path="res://src/input/fire_button.gd" id="8_fire"]
 [ext_resource type="PackedScene" path="res://src/ui/pause_panel.tscn" id="9_pause"]
 [ext_resource type="PackedScene" path="res://src/ui/result_panel.tscn" id="10_result"]
+[ext_resource type="PackedScene" path="res://src/ui/game_over_panel.tscn" id="11_game_over"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
 shader = ExtResource("2_glow")
@@ -107,6 +107,28 @@ text = "3"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Briefing" type="Label" parent="SafeArea/Layout"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = 95.0
+offset_right = 380.0
+offset_bottom = 215.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.85, 0.97, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.02, 0.1, 0.15, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "LEVEL 1  //  ENVISAT"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="PauseButton" type="Button" parent="SafeArea/Layout"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -176,22 +198,6 @@ mouse_filter = 2
 script = ExtResource("8_fire")
 font_size = 32
 
-[node name="FocusSlider" type="Control" parent="SafeArea/Layout/Controls"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -140.0
-offset_top = 110.0
-offset_right = -40.0
-offset_bottom = -230.0
-grow_horizontal = 0
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("7_slider")
-
 [node name="Dimmer" type="ColorRect" parent="."]
 unique_name_in_owner = true
 process_mode = 3
@@ -208,5 +214,9 @@ unique_name_in_owner = true
 visible = false
 
 [node name="ResultPanel" parent="." instance=ExtResource("10_result")]
+unique_name_in_owner = true
+visible = false
+
+[node name="GameOverPanel" parent="." instance=ExtResource("11_game_over")]
 unique_name_in_owner = true
 visible = false

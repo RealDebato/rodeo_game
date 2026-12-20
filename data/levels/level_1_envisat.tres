@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/core/level_definition.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/debris/envisat.tres" id="2_debris"]
+[ext_resource type="Resource" path="res://data/rules/default_rules.tres" id="3_rules"]
+
+[resource]
+script = ExtResource("1_script")
+id = "envisat"
+label = "LEVEL 1"
+title = "ENVISAT"
+briefing = "ESA's 8-tonne Earth observation satellite, adrift since 2012. Huge solar array – a big target that is slow to respond."
+mechanics = "Recoil pushes into the surface you hit – aim where it opposes the spin
+Green border: slowing down  ·  red border: speeding up
+Hold below 4 °/s for 1 s to win"
+difficulty = 1
+debris = ExtResource("2_debris")
+rules = ExtResource("3_rules")
+view_distance_scale = 1.0
+laser_gain_scale = 1.0

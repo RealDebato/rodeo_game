@@ -1,0 +1,1 @@
+First alpha: two missions (Envisat, Ariane upper stage with overheating), joystick and tilt aiming, highscores. Please report bugs, crashes and how long your missions take.

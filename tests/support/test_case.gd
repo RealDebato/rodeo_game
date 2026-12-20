@@ -14,6 +14,11 @@ func assert_true(condition: bool, message: String = "") -> void:
 		_fail("expected true. %s" % message)
 
 
+func assert_eq(actual: Variant, expected: Variant, message: String = "") -> void:
+	if actual != expected:
+		_fail("expected %s, got %s. %s" % [expected, actual, message])
+
+
 func assert_near(actual: float, expected: float, tolerance: float, message: String = "") -> void:
 	if absf(actual - expected) > tolerance:
 		_fail("expected %s ± %s, got %s. %s" % [expected, tolerance, actual, message])

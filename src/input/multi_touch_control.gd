@@ -1,7 +1,7 @@
 class_name MultiTouchControl
 extends Control
 ## Base class for touch widgets that must work with several fingers at once
-## (joystick + fire button + focus slider).
+## (joystick + fire button + CENTER).
 ##
 ## Godot's GUI emulates the mouse only for the first finger, so regular Buttons cannot be held
 ## while another finger steers. These widgets read InputEventScreenTouch/Drag directly in _input,

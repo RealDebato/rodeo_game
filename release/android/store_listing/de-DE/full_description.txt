@@ -1,0 +1,22 @@
+Ein ausgedienter Satellit taumelt außer Kontrolle durch den Orbit. Dein Servicer-Raumschiff hat einen Laser an Bord – und mehr brauchst du nicht, um ihn zu stoppen.
+
+Jeder Laserpuls verdampft ein wenig Oberflächenmaterial. Das austretende Material drückt zurück, und dieser kleine Rückstoß erzeugt ein Drehmoment um den Schwerpunkt des Schrottteils. Triffst du die richtige Stelle, wird die Drehung langsamer. Triffst du die falsche, taumelt es noch schneller. Bring die Rotation unter 4 °/s und halte sie dort, um die Mission abzuschließen – so schnell du kannst.
+
+ECHTE PHYSIK, KEINE ABKÜRZUNGEN
+Laser De-Tumbling simuliert echte Starrkörper-Rotation: Drehimpuls, vollständiger Trägheitstensor und kräftefreies Taumeln. Der Laser „entfernt“ nie einfach Drehung – jede Änderung entsteht durch den Rückstoßimpuls am getroffenen Punkt. Genau diese Idee untersuchen Raumfahrtagenturen für die Beseitigung von Weltraumschrott.
+
+MISSIONEN
+• Level 1 – Envisat: ein 8 Tonnen schwerer Erdbeobachtungssatellit mit riesigem Solarpanel. Ein großes Ziel, das träge reagiert.
+• Level 2 – Ariane-Oberstufe: eine leichte Raketenstufe mit Resttreibstoff. Halte den Strahl in Bewegung – eine überhitzte Stelle lässt die Stufe explodieren.
+
+FEATURES
+• Zielen mit virtuellem Joystick oder durch Neigen des Handys
+• FIRE gedrückt halten oder doppelt tippen für Dauerstrahl
+• Ein farbiger Rand zeigt sofort, ob du die Drehung bremst (grün) oder beschleunigst (rot)
+• Highscores pro Mission
+• Keine Werbung, keine In-App-Käufe, kein Konto, keine Datenerhebung – funktioniert offline
+
+ALPHA-VERSION
+Dies ist eine frühe Alpha. Die Modelle sind vereinfachte Platzhalter, Sound fehlt noch. Dein Feedback hilft, das Spiel zu formen.
+
+Laser De-Tumbling steht in keiner Verbindung zu ESA, ArianeGroup oder Arianespace. Erdbilder: NASA Visible Earth, Blue Marble (gemeinfrei).

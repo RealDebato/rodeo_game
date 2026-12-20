@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LevelDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/core/level_definition.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/debris/ariane_upper_stage.tres" id="2_debris"]
+[ext_resource type="Resource" path="res://data/rules/upper_stage_rules.tres" id="3_rules"]
+[ext_resource type="Resource" path="res://data/heat/default_heat.tres" id="4_heat"]
+
+[resource]
+script = ExtResource("1_script")
+id = "ariane_upper_stage"
+label = "LEVEL 2"
+title = "ARIANE UPPER STAGE"
+briefing = "Spent rocket stage with residual propellant. Keep the beam moving: a spot that glows yellow is about to explode!"
+mechanics = "Light, thin target tumbling end over end
+OVERHEATING: the beam heats the hull – red, orange, yellow
+Move on in time, or the stage explodes"
+difficulty = 2
+debris = ExtResource("2_debris")
+rules = ExtResource("3_rules")
+heat = ExtResource("4_heat")
+view_distance_scale = 0.5
+laser_gain_scale = 0.5

@@ -26,6 +26,7 @@ powershell -ExecutionPolicy Bypass -File tools\build_android.ps1 -Logcat
 
 - [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md) – development environment (automated and manual)
 - [docs/ANDROID_DEPLOYMENT.md](docs/ANDROID_DEPLOYMENT.md) – phone setup, one-click deploy, CLI builds, release signing
+- [release/README.md](release/README.md) – store release kit (Google Play closed test, Apple TestFlight): bundles, listings, graphics, step-by-step guides
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – project structure and technical decisions
 
 ## Roadmap
@@ -36,6 +37,7 @@ powershell -ExecutionPolicy Bypass -File tools\build_android.ps1 -Logcat
 | 2 | 3D simulation prototype: Envisat model, rotational physics, laser raycast, recoil torque | **done** |
 | 3 | Player interaction: joystick + motion aiming, firing, impact visualisation (+ main menu, options, credits, highscore storage pulled in from M5) | **done** |
 | 4 | Game loop: countdown, win at < 4 °/s, timer, pause/restart, auto-pause, win screen + highscores | **implemented** – device test pending |
+| 4+ | Difficulty levels: 1 Envisat, 2 Ariane upper stage with overheating (glow, explosion, game over); per-level highscores; swipe mission selection in the main menu with difficulty stars; Blue Marble Earth | **implemented** – device test pending |
 | 5 | Menus and persistence: main menu, highscores, options, credits, exit | mostly done in M3/M4; audio + volume options open |
 | 6 | Mobile optimisation, real-device testing, iOS preparation | – |
 

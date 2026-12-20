@@ -1,0 +1,7 @@
+Notes for Beta App Review / App Review
+
+• No login, no account, no network access, no in-app purchases, no ads. All features are available immediately.
+• How to play: START MISSION > wait for the countdown > aim with the left joystick (or tilt the device, Options > Aim) > hold FIRE on the right. The goal is to slow the tumbling object below 4 °/s.
+• Motion sensors (accelerometer/gyroscope) are used only for optional tilt aiming; they need no permission.
+• Envisat and Ariane are named as real historical space objects for educational context; the app states that it is not affiliated with ESA, ArianeGroup or Arianespace.
+• The app does not use the camera, microphone or photo library. The usage strings in Info.plist come from the game engine (Godot) template and are never triggered.

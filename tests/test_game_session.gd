@@ -77,6 +77,23 @@ func test_cannot_pause_after_completion() -> void:
 	assert_true(not session.pause())
 
 
+func test_fail_ends_a_running_mission() -> void:
+	var session := GameSession.new(_rules())
+	var fail_times: Array[float] = []
+	session.failed.connect(func(t: float) -> void: fail_times.append(t))
+	assert_true(not session.fail(), "cannot fail during the countdown")
+	_run(session, 3.0, 45.0)
+	_run(session, 2.5, 45.0)
+	assert_true(session.fail())
+	assert_true(session.state == GameSession.State.FAILED)
+	assert_true(session.is_over() and not session.is_laser_enabled() and not session.pause())
+	assert_eq(fail_times.size(), 1)
+	_run(session, 2.0, 1.0)
+	assert_true(session.state == GameSession.State.FAILED, "no win after failing")
+	assert_near(session.elapsed_s, 2.5, 1e-6, "timer stops")
+	assert_true(not session.fail(), "fails only once")
+
+
 func test_time_format() -> void:
 	assert_true(TimeFormat.mission_time(83.42) == "1:23.4", TimeFormat.mission_time(83.42))
 	assert_true(TimeFormat.mission_time(59.96) == "1:00.0", TimeFormat.mission_time(59.96))

@@ -9,6 +9,11 @@ extends Resource
 @export_range(1.0, 180.0, 0.5, "suffix:°/s") var initial_spin_deg_s: float = 45.0
 ## Also randomize the start orientation (false = always the same attitude).
 @export var randomize_orientation: bool = false
+## End-over-end tumble: the random angular momentum direction is restricted to the plane
+## perpendicular to the debris' minimum-inertia (long) axis. Typical for spent rocket stages,
+## and needed for them: recoil on an (almost) axisymmetric body can hardly change the spin
+## about its symmetry axis, so a random roll component would make the mission unwinnable.
+@export var flat_spin: bool = false
 ## The mission is won when |ω| stays below this value ... [°/s]
 @export_range(0.1, 45.0, 0.1, "suffix:°/s") var completion_threshold_deg_s: float = 4.0
 ## ... for this long without interruption [s]. 0 = win the moment it drops below.

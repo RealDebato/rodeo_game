@@ -1,0 +1,1 @@
+Erste Alpha: zwei Missionen (Envisat, Ariane-Oberstufe mit Überhitzung), Joystick- und Neigungssteuerung, Highscores. Bitte meldet Fehler, Abstürze und wie lange eure Missionen dauern.

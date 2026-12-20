@@ -1,7 +1,8 @@
 class_name GameHUD
 extends CanvasLayer
 ## In-game HUD: spin rate and its laser-induced change, red/green border-glow feedback, aim
-## reticle, countdown, touch controls (joystick, FIRE, FOCUS, CENTER), pause menu and win screen.
+## reticle, countdown + level briefing, touch controls (joystick, FIRE, CENTER), pause menu,
+## win screen and game-over screen.
 ## Pure presentation + raw control state; the game scene decides what the values mean.
 
 signal pause_requested
@@ -22,9 +23,6 @@ const COLOR_SPIN_NORMAL: Color = Color(0.85, 0.97, 1.0)
 ## Glow fade-in / fade-out time constants [s].
 @export var glow_attack_s: float = 0.08
 @export var glow_release_s: float = 0.5
-## Horizontal inset of the focus slider from the screen edge [px].
-@export var focus_slider_edge_inset: float = 40.0
-@export var focus_slider_width: float = 100.0
 
 var _glow_intensity: float = 0.0
 var _glow_color: Color = COLOR_SLOWING
@@ -33,18 +31,19 @@ var _glow_color: Color = COLOR_SLOWING
 @onready var _spin_value: Label = %SpinValue
 @onready var _change_value: Label = %ChangeValue
 @onready var _countdown: Label = %Countdown
+@onready var _briefing: Label = %Briefing
 @onready var _border_glow: ColorRect = $BorderGlow
 @onready var _glow_material: ShaderMaterial = $BorderGlow.material as ShaderMaterial
 @onready var _reticle: Reticle = $Reticle
 @onready var _controls: Control = %Controls
 @onready var _joystick: TouchJoystick = %Joystick
 @onready var _fire_button: FireButton = %FireButton
-@onready var _focus_slider: TouchSlider = %FocusSlider
 @onready var _recenter_button: TouchButton = %RecenterButton
 @onready var _pause_button: Button = %PauseButton
 @onready var _dimmer: ColorRect = %Dimmer
 @onready var _pause_panel: PausePanel = %PausePanel
 @onready var _result_panel: ResultPanel = %ResultPanel
+@onready var _game_over_panel: GameOverPanel = %GameOverPanel
 
 
 func _ready() -> void:
@@ -55,11 +54,15 @@ func _ready() -> void:
 	_pause_panel.menu_requested.connect(menu_requested.emit)
 	_result_panel.restart_requested.connect(restart_requested.emit)
 	_result_panel.menu_requested.connect(menu_requested.emit)
+	_game_over_panel.restart_requested.connect(restart_requested.emit)
+	_game_over_panel.menu_requested.connect(menu_requested.emit)
 	_border_glow.visible = false
 	_dimmer.hide()
 	_pause_panel.hide()
 	_result_panel.hide()
+	_game_over_panel.hide()
 	_countdown.hide()
+	_briefing.hide()
 	set_motion_mode(false)
 
 
@@ -68,21 +71,10 @@ func set_target_hint(threshold_deg_s: float) -> void:
 	_spin_title.text = "SPIN RATE   //   TARGET < %.1f °/s" % threshold_deg_s
 
 
-## Motion aiming: hides the joystick, shows CENTER and moves the focus slider to the left side
-## (where the joystick would be). Joystick aiming: slider on the right above FIRE.
+## Motion aiming: hides the joystick and shows CENTER (re-calibrates the neutral tilt).
 func set_motion_mode(enabled: bool) -> void:
 	_joystick.visible = not enabled
 	_recenter_button.visible = enabled
-	if enabled:
-		_focus_slider.anchor_left = 0.0
-		_focus_slider.anchor_right = 0.0
-		_focus_slider.offset_left = focus_slider_edge_inset
-		_focus_slider.offset_right = focus_slider_edge_inset + focus_slider_width
-	else:
-		_focus_slider.anchor_left = 1.0
-		_focus_slider.anchor_right = 1.0
-		_focus_slider.offset_left = -focus_slider_edge_inset - focus_slider_width
-		_focus_slider.offset_right = -focus_slider_edge_inset
 
 
 ## Current joystick deflection, Vector2 in [-1, 1]², +y = up (zero when hidden).
@@ -99,14 +91,6 @@ func toggle_continuous_fire() -> void:
 	_fire_button.set_continuous(not _fire_button.continuous)
 
 
-func focus() -> float:
-	return _focus_slider.value
-
-
-func set_focus(value: float) -> void:
-	_focus_slider.value = value
-
-
 func set_reticle(screen_position: Vector2, on_target: bool) -> void:
 	_reticle.set_target(screen_position, on_target)
 
@@ -116,6 +100,13 @@ func show_countdown(text: String) -> void:
 	_countdown.visible = not text.is_empty()
 	if _countdown.text != text:
 		_countdown.text = text
+
+
+## Level name and briefing under the countdown; empty hides it.
+func show_briefing(text: String) -> void:
+	_briefing.visible = not text.is_empty()
+	if _briefing.text != text:
+		_briefing.text = text
 
 
 ## Updates the spin read-out and the border glow. `change_deg_s2` < 0: the laser slows the
@@ -157,16 +148,31 @@ func hide_pause() -> void:
 
 ## Win screen. `rank` = 0-based highscore place or -1.
 func show_result(time_s: float, rank: int, entry_count: int, best_time_s: float) -> void:
+	hide_gameplay_controls()
+	_dimmer.show()
+	_result_panel.show_result(time_s, rank, entry_count, best_time_s)
+
+
+## Game-over screen (mission failed).
+func show_game_over(reason: String, time_s: float) -> void:
+	hide_gameplay_controls()
+	_dimmer.show()
+	_game_over_panel.show_failure(reason, time_s)
+
+
+## Removes controls, reticle and countdown once the mission is over (before the end screen).
+func hide_gameplay_controls() -> void:
 	_cancel_touches()
 	_fire_button.set_continuous(false)
 	_controls.hide()
 	_pause_button.hide()
 	_reticle.hide()
 	_countdown.hide()
-	_dimmer.show()
-	_result_panel.show_result(time_s, rank, entry_count, best_time_s)
+	_briefing.hide()
+	_glow_intensity = 0.0
+	_border_glow.visible = false
 
 
 func _cancel_touches() -> void:
-	for widget: MultiTouchControl in [_joystick, _fire_button, _focus_slider, _recenter_button]:
+	for widget: MultiTouchControl in [_joystick, _fire_button, _recenter_button]:
 		widget.cancel_touch()

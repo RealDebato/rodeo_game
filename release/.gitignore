@@ -1,0 +1,5 @@
+# Build outputs: rebuild with the tools/ scripts, never commit (large, and signed).
+*.aab
+*.apk
+*.ipa
+*.zip

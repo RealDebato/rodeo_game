@@ -10,13 +10,8 @@ extends Resource
 ## Maximum beam range [m].
 @export_range(1.0, 1000.0, 1.0, "suffix:m") var max_range_m: float = 200.0
 
-@export_group("Focus")
-## Beam radius on the target at full focus (focus = 1) [m].
-@export_range(0.001, 1.0, 0.001, "suffix:m") var spot_radius_focused_m: float = 0.05
-## Beam radius on the target at minimum focus (focus = 0) [m].
-@export_range(0.01, 5.0, 0.01, "suffix:m") var spot_radius_defocused_m: float = 1.0
-## Focus at the start of a game (0 = widest spot, 1 = sharpest spot).
-@export_range(0.0, 1.0, 0.01) var default_focus: float = 0.8
+## Beam radius on the target [m]. The laser is always fully focused (no focus control).
+@export_range(0.001, 1.0, 0.001, "suffix:m") var spot_radius_m: float = 0.05
 
 @export_group("Ablation")
 ## Peak momentum coupling coefficient C_max [N/W]. Laser ablation of metals: ~1e-5 .. 1e-4 N/W.
@@ -36,10 +31,8 @@ func validate() -> PackedStringArray:
 	var errors: PackedStringArray = []
 	if power_w <= 0.0:
 		errors.append("power_w must be > 0")
-	if spot_radius_focused_m <= 0.0:
-		errors.append("spot_radius_focused_m must be > 0")
-	if spot_radius_defocused_m < spot_radius_focused_m:
-		errors.append("spot_radius_defocused_m must be >= spot_radius_focused_m")
+	if spot_radius_m <= 0.0:
+		errors.append("spot_radius_m must be > 0")
 	if max_coupling_n_per_w <= 0.0:
 		errors.append("max_coupling_n_per_w must be > 0")
 	if half_coupling_irradiance_w_m2 <= 0.0:

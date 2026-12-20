@@ -1,0 +1,1 @@
+Real rigid-body physics: every laser pulse pushes back. Find the spots that slow the tumble – and keep the rocket stage from overheating.

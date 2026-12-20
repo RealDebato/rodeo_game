@@ -8,23 +8,32 @@ extends Node3D
 ##   3. if the laser may fire (mission RUNNING) and fires on the debris: recoil force
 ##      (AblationModel), ΔL = r × J on the state, laser-induced change of |ω| for the HUD
 ##   4. integrate torque-free rotation (RotationalIntegrator), write orientation to the node
+##   3b. levels with overheating: HeatField heats the irradiated spot / cools the rest;
+##      a spot at the threshold makes the debris explode -> mission FAILED -> game-over screen
+##   4. integrate torque-free rotation (RotationalIntegrator), write orientation to the node
 ##   5. advance the GameSession (countdown, timer, win condition)
 ## The physics classes never see nodes or input; this script is the only place connecting them.
 ##
-## Pausing pauses the whole scene tree; the pause menu and win screen run with
+## The level (debris, rules, heat, balancing) comes from Levels.current(), chosen in the menu.
+## Pausing pauses the whole scene tree; the pause menu and end screens run with
 ## process_mode = ALWAYS. Leaving the app (or losing focus) pauses automatically.
 
 ## Smoothing of the displayed spin change [s] (one tick alone is too noisy to read).
 const CHANGE_SMOOTHING_S: float = 0.15
-## Keyboard focus change per second (desktop testing).
-const KEYBOARD_FOCUS_RATE: float = 0.6
 ## How long "GO!" stays on screen after the countdown [s].
 const GO_DISPLAY_S: float = 0.8
+## Time between the explosion and the game-over screen, to watch the explosion [s].
+const GAME_OVER_DELAY_S: float = 2.0
+const EXPLOSION_REASON: String = "The beam stayed on one spot for too long. The %s overheated, its residual propellant ignited and it exploded – the fragments now threaten the whole orbit."
 
 @export var simulation_config: SimulationConfig
 @export var aim_config: AimConfig
+## Fallback rules; replaced by the selected level's rules.
 @export var game_rules: GameRules
 
+var _level: LevelDefinition
+var _heat_field: HeatField = null
+var _heat_glow: HeatGlow = null
 var _rng := RandomNumberGenerator.new()
 var _integrator: RotationalIntegrator
 var _session: GameSession
@@ -45,8 +54,21 @@ var _reticle_on_target: bool = false
 @onready var _hud: GameHUD = $GameHUD
 
 
+## Applies the selected level before the children are ready (the Debris builds its model from
+## its definition in its own _ready, which runs before ours).
+func _enter_tree() -> void:
+	_level = Levels.current()
+	for problem: String in _level.validate():
+		push_error("Level '%s': %s" % [_level.id, problem])
+	game_rules = _level.rules
+	($Debris as Debris).definition = _level.debris
+
+
 func _ready() -> void:
 	InputActions.ensure_registered()
+	# Smaller debris: bring the servicer closer so the target fills a similar part of the view.
+	_camera.position *= _level.view_distance_scale
+	_laser.position *= _level.view_distance_scale
 	_camera.look_at(Vector3.ZERO)
 	_sun.look_at_from_position(Vector3(30.0, 25.0, 20.0), Vector3.ZERO)
 	# Fill light from the laser's side, so the surfaces the player aims at never go dark.
@@ -56,11 +78,16 @@ func _ready() -> void:
 	# Per-game copy of the laser parameters with the player's power setting applied.
 	var laser_config := _laser.config.duplicate() as LaserConfig
 	laser_config.power_w *= Settings.laser_power_scale
+	laser_config.gameplay_gain *= _level.laser_gain_scale
 	_laser.config = laser_config
 	for problem: String in laser_config.validate():
 		push_error("LaserConfig: %s" % problem)
-	_hud.set_focus(laser_config.default_focus)
 	_hud.set_target_hint(game_rules.completion_threshold_deg_s)
+	if _level.heat != null:
+		_heat_field = HeatField.new(_level.heat, HeatGlow.model_bounds(_debris, _debris))
+		_heat_glow = HeatGlow.new(_debris, _heat_field)
+		if not _heat_glow.has_materials():
+			push_warning("Level '%s' has overheating, but its model has no heat_surface materials (no glow)." % _level.id)
 
 	_boresight = Basis.looking_at(_debris.global_position - _laser.global_position, Vector3.UP)
 	_create_aim_input()
@@ -89,7 +116,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if _session.state == GameSession.State.PAUSED:
 				_resume_game()
-			elif _session.state == GameSession.State.COMPLETED:
+			elif _session.is_over():
 				_return_to_menu()
 			else:
 				_pause_game()
@@ -109,7 +136,6 @@ func _physics_process(delta: float) -> void:
 
 	_aim_angles = _aim_input.update_aim(_aim_angles, delta)
 	_laser.aim_direction = AimInput.direction_from_angles(_boresight, _aim_angles)
-	_laser.focus = _hud.focus()
 	_laser.firing = _session.is_laser_enabled() \
 			and (_hud.fire_active() or Input.is_action_pressed(InputActions.FIRE))
 
@@ -119,6 +145,12 @@ func _physics_process(delta: float) -> void:
 	if _laser.firing and on_debris:
 		change = _apply_laser_hit(hit, delta)
 	_spin_change = lerpf(_spin_change, change, AimInput.smoothing_factor(delta, CHANGE_SMOOTHING_S))
+	if _heat_field != null and _session.state == GameSession.State.RUNNING:
+		var heating := _laser.firing and on_debris
+		# Body frame (rotates with the debris), measured before this tick's integration.
+		var point_body := _debris.to_local(hit.point) if heating else Vector3.ZERO
+		if _heat_field.step(delta, heating, point_body):
+			_explode()
 
 	_integrator.step(_debris.state, delta)
 	_debris.sync_transform()
@@ -135,24 +167,26 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	var focus_keys := Input.get_axis(InputActions.FOCUS_OUT, InputActions.FOCUS_IN)
-	if focus_keys != 0.0:
-		_hud.set_focus(_hud.focus() + focus_keys * KEYBOARD_FOCUS_RATE * delta)
 	var speed_deg_s := rad_to_deg(_debris.state.angular_speed())
 	_hud.update_spin(speed_deg_s, rad_to_deg(_spin_change),
 			speed_deg_s < game_rules.completion_threshold_deg_s, delta)
 	_hud.set_reticle(_camera.unproject_position(_reticle_point), _reticle_on_target)
 	_update_countdown()
+	if _heat_glow != null and _debris.visible:
+		_heat_glow.update(_heat_field, _debris.global_transform)
 
 
 func _update_countdown() -> void:
 	match _session.state:
 		GameSession.State.COUNTDOWN:
 			_hud.show_countdown(str(ceili(_session.countdown_remaining_s)))
+			_hud.show_briefing("%s  //  %s\n%s" % [_level.label, _level.title, _level.briefing])
 		GameSession.State.RUNNING:
 			_hud.show_countdown("GO!" if _session.elapsed_s < GO_DISPLAY_S else "")
+			_hud.show_briefing("")
 		_:
 			_hud.show_countdown("")
+			_hud.show_briefing("")
 
 
 func _create_aim_input() -> void:
@@ -183,7 +217,7 @@ func _on_recenter_requested() -> void:
 
 func _start_new_spin() -> void:
 	_debris.state = InitialStateGenerator.generate(_debris.definition, game_rules.initial_spin_deg_s,
-			_rng, game_rules.randomize_orientation)
+			_rng, game_rules.randomize_orientation, game_rules.flat_spin)
 	_debris.sync_transform()
 	_spin_change = 0.0
 	var l_dir := _debris.state.angular_momentum.normalized()
@@ -197,18 +231,40 @@ func _apply_laser_hit(hit: LaserEmitter.Hit, delta: float) -> float:
 	var state := _debris.state
 	var surface := _debris.surface_material_for(hit.collider, hit.shape_index)
 	var force := AblationModel.recoil_force(_laser.config, surface.ablation_efficiency,
-			_laser.aim_direction, hit.normal, _laser.focus)
+			_laser.aim_direction, hit.normal)
 	var speed_before := state.angular_speed()
 	state.apply_impulse(_debris.lever_arm_to(hit.point), force * delta)
 	return (state.angular_speed() - speed_before) / delta
 
 
 func _on_mission_completed(time_s: float) -> void:
-	var rank := Highscores.submit(time_s, _debris.definition.id, game_rules.initial_spin_deg_s)
-	var entries := Highscores.entries()
+	var rank := Highscores.submit(time_s, _level.id, game_rules.initial_spin_deg_s)
+	var entries := Highscores.entries(_level.id)
 	var best_time_s := float(entries[0]["time_s"]) if not entries.is_empty() else time_s
 	print("[Game] mission complete in %s, rank %d" % [TimeFormat.mission_time(time_s), rank + 1])
 	_hud.show_result(time_s, rank, entries.size(), best_time_s)
+
+
+## Overheated: the debris explodes at its hottest spot, the mission fails, and the game-over
+## screen follows once the explosion has played.
+func _explode() -> void:
+	if not _session.fail():
+		return
+	var center := _debris.to_global(_heat_field.hottest_point())
+	print("[Game] %s exploded after %s" % [_level.id, TimeFormat.mission_time(_session.elapsed_s)])
+	_laser.firing = false
+	_spin_change = 0.0
+	_debris.visible = false
+	_hud.hide_gameplay_controls()
+	var explosion := HeatExplosion.new()
+	add_child(explosion)
+	explosion.global_position = center
+	explosion.play()
+	get_tree().create_timer(GAME_OVER_DELAY_S).timeout.connect(_show_game_over)
+
+
+func _show_game_over() -> void:
+	_hud.show_game_over(EXPLOSION_REASON % _level.debris.display_name, _session.elapsed_s)
 
 
 func _pause_game() -> void:

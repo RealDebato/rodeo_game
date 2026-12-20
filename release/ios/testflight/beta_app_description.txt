@@ -1,0 +1,7 @@
+Laser De-Tumbling – early alpha.
+
+A dead satellite is tumbling out of control. Use the recoil of your servicer's laser to bring its rotation to a stop: every pulse pushes back on the surface you hit and creates torque about the centre of mass. Hit the right spots and the spin slows down; hit the wrong ones and it speeds up.
+
+Two missions: Envisat (easy) and an Ariane upper stage that overheats and explodes if you keep the beam on one spot (medium).
+
+Alpha state: debris models are placeholders, there is no sound yet. No data is collected; everything stays on your device.

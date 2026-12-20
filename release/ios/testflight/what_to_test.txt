@@ -1,0 +1,9 @@
+Thanks for testing! Please check:
+• Does the game start, and does it fill the screen in landscape on your device (no cut-off buttons near the notch / Dynamic Island)?
+• Aiming with the joystick and with tilt aiming (Options > Aim). Does tilt aiming feel right, does CENTER recalibrate it?
+• FIRE: hold, and double-tap for continuous fire.
+• Play both missions to the end. How long did they take? Too easy, too hard, confusing?
+• Ariane: does the heat glow warn you early enough before the explosion?
+• Leave the app during a mission and come back: it should pause.
+• Frame rate and battery/heat after 10 minutes of play.
+Send feedback with a screenshot (TestFlight: take a screenshot, then "Share Beta Feedback"). Crashes are reported automatically.

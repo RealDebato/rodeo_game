@@ -1,0 +1,22 @@
+A dead satellite is tumbling out of control in orbit. Your servicer spacecraft carries a laser – and that is all you need to stop it.
+
+Every laser pulse vaporises a tiny bit of the surface. The escaping material pushes back, and that small recoil creates torque about the debris' centre of mass. Hit the right spot and the spin slows down. Hit the wrong one and it tumbles even faster. Bring the rotation below 4 °/s and hold it there to complete the mission – as fast as you can.
+
+REAL PHYSICS, NO SHORTCUTS
+Laser De-Tumbling simulates real rigid-body rotation: angular momentum, a full inertia tensor and torque-free tumbling. The laser never just "removes spin" – every change comes from the recoil impulse at the point you hit. This is the same idea that space agencies are studying for the removal of space debris.
+
+MISSIONS
+• Level 1 – Envisat: an 8-tonne Earth observation satellite with a huge solar array. A big target that is slow to respond.
+• Level 2 – Ariane upper stage: a light rocket stage with residual propellant. Keep the beam moving – a spot that overheats makes the stage explode.
+
+FEATURES
+• Aim with a virtual joystick or by tilting your phone
+• Hold FIRE, or double-tap for a continuous beam
+• A coloured border tells you instantly whether you are slowing the spin (green) or speeding it up (red)
+• Highscores per mission
+• No ads, no in-app purchases, no account, no data collection – works offline
+
+ALPHA VERSION
+This is an early alpha. Debris models are simplified placeholders, and sound is not in yet. Your feedback helps shape the game.
+
+Laser De-Tumbling is not affiliated with ESA, ArianeGroup or Arianespace. Earth imagery: NASA Visible Earth, Blue Marble (public domain).

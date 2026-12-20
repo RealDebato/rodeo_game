@@ -2,40 +2,13 @@
 
 [ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Environment" path="res://assets/environment/space_environment.tres" id="2_env"]
-[ext_resource type="PackedScene" path="res://assets/models/envisat_placeholder/envisat_placeholder.tscn" id="3_envisat"]
+[ext_resource type="PackedScene" path="res://assets/environment/earth/earth.tscn" id="3_earth"]
 [ext_resource type="Script" path="res://src/ui/safe_area_container.gd" id="4_safe"]
 [ext_resource type="PackedScene" path="res://src/ui/options_panel.tscn" id="5_options"]
 [ext_resource type="PackedScene" path="res://src/ui/highscores_panel.tscn" id="6_scores"]
 [ext_resource type="PackedScene" path="res://src/ui/credits_panel.tscn" id="7_credits"]
-
-[sub_resource type="FastNoiseLite" id="Noise_earth"]
-frequency = 0.004
-fractal_octaves = 6
-
-[sub_resource type="Gradient" id="Gradient_earth"]
-offsets = PackedFloat32Array(0, 0.5, 0.56, 0.6, 0.7, 0.82)
-colors = PackedColorArray(0.01, 0.05, 0.18, 1, 0.03, 0.15, 0.4, 1, 0.12, 0.3, 0.12, 1, 0.2, 0.36, 0.14, 1, 0.42, 0.36, 0.22, 1, 0.92, 0.92, 0.92, 1)
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture_earth"]
-width = 1024
-height = 512
-seamless = true
-color_ramp = SubResource("Gradient_earth")
-noise = SubResource("Noise_earth")
-
-[sub_resource type="StandardMaterial3D" id="Material_earth"]
-albedo_texture = SubResource("NoiseTexture_earth")
-roughness = 0.85
-rim_enabled = true
-rim = 1.0
-rim_tint = 0.2
-
-[sub_resource type="SphereMesh" id="SphereMesh_earth"]
-material = SubResource("Material_earth")
-radius = 45.0
-height = 90.0
-radial_segments = 96
-rings = 48
+[ext_resource type="Script" path="res://src/ui/mission_carousel.gd" id="8_carousel"]
+[ext_resource type="Script" path="res://src/ui/difficulty_stars.gd" id="9_stars"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1_menu")
@@ -44,22 +17,23 @@ script = ExtResource("1_menu")
 environment = ExtResource("2_env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-light_energy = 1.6
+light_energy = 1.25
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 45)
 fov = 50.0
 far = 1000.0
 
-[node name="Earth" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -56, -30)
-mesh = SubResource("SphereMesh_earth")
+[node name="FillLight" type="DirectionalLight3D" parent="Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0)
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 0.55
+light_specular = 0.2
+light_cull_mask = 4294967293
 
-[node name="Satellite" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 4, 0)
+[node name="Earth" parent="." instance=ExtResource("3_earth")]
 
-[node name="Envisat" parent="Satellite" instance=ExtResource("3_envisat")]
-transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 4.4, 0, 0)
+[node name="MissionCarousel" type="Node3D" parent="."]
+script = ExtResource("8_carousel")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -82,7 +56,7 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 460.0
+offset_right = 420.0
 grow_vertical = 2
 alignment = 1
 theme_override_constants/separation = 14
@@ -105,16 +79,16 @@ layout_mode = 2
 
 [node name="StartButton" type="Button" parent="UI/SafeArea/Layout/MenuColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 66)
+custom_minimum_size = Vector2(360, 66)
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
-text = "START"
+text = "START MISSION"
 alignment = 0
 
 [node name="HighscoresButton" type="Button" parent="UI/SafeArea/Layout/MenuColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 66)
+custom_minimum_size = Vector2(360, 66)
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
@@ -123,7 +97,7 @@ alignment = 0
 
 [node name="OptionsButton" type="Button" parent="UI/SafeArea/Layout/MenuColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 66)
+custom_minimum_size = Vector2(360, 66)
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
@@ -132,7 +106,7 @@ alignment = 0
 
 [node name="CreditsButton" type="Button" parent="UI/SafeArea/Layout/MenuColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 66)
+custom_minimum_size = Vector2(360, 66)
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
@@ -141,12 +115,127 @@ alignment = 0
 
 [node name="QuitButton" type="Button" parent="UI/SafeArea/Layout/MenuColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 66)
+custom_minimum_size = Vector2(360, 66)
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
 text = "QUIT"
 alignment = 0
+
+[node name="MissionCard" type="PanelContainer" parent="UI/SafeArea/Layout"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -560.0
+offset_top = -250.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="UI/SafeArea/Layout/MissionCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="UI/SafeArea/Layout/MissionCard/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="LevelLabel" type="Label" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.45, 0.8, 0.95, 1)
+theme_override_font_sizes/font_size = 18
+text = "LEVEL 1"
+
+[node name="Stars" type="Control" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("9_stars")
+
+[node name="DifficultyLabel" type="Label" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
+theme_override_font_sizes/font_size = 16
+text = "EASY"
+horizontal_alignment = 2
+
+[node name="MissionTitle" type="Label" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "ENVISAT"
+
+[node name="MissionDescription" type="Label" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.9, 0.97, 1)
+theme_override_font_sizes/font_size = 17
+text = "Description"
+autowrap_mode = 3
+
+[node name="MissionMechanics" type="Label" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.78, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "•  Mechanics"
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PreviousButton" type="Button" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 44)
+layout_mode = 2
+focus_mode = 0
+text = "<"
+
+[node name="PageLabel" type="Label" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "1 / 2"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 44)
+layout_mode = 2
+focus_mode = 0
+text = ">"
+
+[node name="Hint" type="Label" parent="UI/SafeArea/Layout/MissionCard/Margin/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.45, 0.65, 0.75, 1)
+theme_override_font_sizes/font_size = 14
+text = "SWIPE THE DEBRIS TO CHANGE MISSION"
+horizontal_alignment = 2
 
 [node name="OptionsPanel" parent="UI/SafeArea/Layout" instance=ExtResource("5_options")]
 unique_name_in_owner = true

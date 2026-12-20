@@ -3,15 +3,17 @@ extends RefCounted
 ## State machine and timing of one mission. Pure logic: no nodes, no input, no rendering.
 ##
 ##   COUNTDOWN -> RUNNING <-> PAUSED -> COMPLETED      (COUNTDOWN can be paused as well)
+##                RUNNING -> FAILED                    (e.g. the debris exploded; fail())
 ##
 ## The mission timer runs only in RUNNING. The mission is completed when |ω| stays below
 ## rules.completion_threshold_deg_s for rules.stabilization_s without interruption; the
 ## completion time is the mission time at that moment.
 
-enum State { COUNTDOWN, RUNNING, PAUSED, COMPLETED }
+enum State { COUNTDOWN, RUNNING, PAUSED, COMPLETED, FAILED }
 
 signal state_changed(new_state: State)
 signal completed(time_s: float)
+signal failed(time_s: float)
 
 var rules: GameRules
 var state: State = State.COUNTDOWN
@@ -71,6 +73,20 @@ func pause() -> bool:
 func resume() -> void:
 	if state == State.PAUSED:
 		_set_state(_state_before_pause)
+
+
+## Ends a running mission as failed. Returns false if the mission is not running.
+func fail() -> bool:
+	if state != State.RUNNING:
+		return false
+	_set_state(State.FAILED)
+	failed.emit(elapsed_s)
+	return true
+
+
+## True once the mission is over (won or failed).
+func is_over() -> bool:
+	return state == State.COMPLETED or state == State.FAILED
 
 
 ## 0..1 progress of the stabilisation hold.

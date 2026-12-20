@@ -2,7 +2,7 @@ class_name LaserEmitter
 extends Node3D
 ## The servicer's ablation laser: casts the beam against debris colliders and draws beam + spot.
 ##
-## Knows nothing about input methods (it only receives aim_direction, focus and firing) and
+## Knows nothing about input methods (it only receives aim_direction and firing) and
 ## nothing about the recoil physics (AblationModel). The node position is the beam origin.
 
 ## Result of a beam ray-cast (world space).
@@ -21,9 +21,6 @@ class Hit extends RefCounted:
 
 ## Small offset that lifts the spot marker off the surface to avoid z-fighting [m].
 const SPOT_SURFACE_OFFSET_M: float = 0.03
-## Spot opacity at minimum / maximum focus: a defocused spot is larger and fainter.
-const SPOT_ALPHA_DEFOCUSED: float = 0.3
-const SPOT_ALPHA_FOCUSED: float = 0.9
 
 @export var config: LaserConfig
 ## Physics layers the beam can hit (layer 2 = "debris").
@@ -31,17 +28,12 @@ const SPOT_ALPHA_FOCUSED: float = 0.9
 
 ## Unit beam direction in world space.
 var aim_direction: Vector3 = Vector3.FORWARD
-## 0 = widest spot, 1 = sharpest spot.
-var focus: float = 0.8:
-	set(value):
-		focus = clampf(value, 0.0, 1.0)
 var firing: bool = false
 
 var _query := PhysicsRayQueryParameters3D.new()
 
 @onready var _beam: MeshInstance3D = $Beam
 @onready var _spot: MeshInstance3D = $Spot
-@onready var _spot_material: StandardMaterial3D = (_spot.mesh as PrimitiveMesh).material as StandardMaterial3D
 
 
 ## Points the beam from the emitter towards a world-space target.
@@ -72,10 +64,8 @@ func update_visuals(hit: Hit) -> void:
 	var end := hit.point if hit != null else start + aim_direction * config.max_range_m
 	_beam.global_transform = Transform3D(_basis_along(aim_direction, 1.0, start.distance_to(end)), (start + end) * 0.5)
 	if hit != null:
-		var radius := AblationModel.spot_radius(config, focus)
-		_spot.global_transform = Transform3D(_basis_along(hit.normal, radius, 1.0),
+		_spot.global_transform = Transform3D(_basis_along(hit.normal, config.spot_radius_m, 1.0),
 				hit.point + hit.normal * SPOT_SURFACE_OFFSET_M)
-		_spot_material.albedo_color.a = lerpf(SPOT_ALPHA_DEFOCUSED, SPOT_ALPHA_FOCUSED, focus)
 
 
 ## Basis whose Y axis is `axis` (scaled by axial_scale), X/Z perpendicular (scaled by radial_scale).
